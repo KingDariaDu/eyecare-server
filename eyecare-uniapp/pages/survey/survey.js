@@ -1,4 +1,10 @@
 Page({
+  onLoad(options) {
+    const token = wx.getStorageSync('token');
+    if (!token || token === '') {
+      wx.redirectTo({ url: '/pages/login/login' });
+    }
+  },
   data: {
     questions: {
       deviceUsage: '',

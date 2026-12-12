@@ -14,6 +14,10 @@ Page({
    */
   onLoad(options) {
     this.getMessages();
+    const token = wx.getStorageSync('token');
+    if (!token || token === '') {
+      wx.redirectTo({ url: '/pages/login/login' });
+    }
   },
 
   // 获取留言列表

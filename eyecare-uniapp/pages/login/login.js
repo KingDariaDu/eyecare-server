@@ -111,12 +111,13 @@ Page({
         password: this.data.password
       },
       success(res) {
-        if (res.data.code === 200) {
+        if (res.data.code === 0) {
           wx.showToast({
             title: '登录成功',
             icon: 'success'
           });
           wx.setStorageSync('token', res.data.data.token);
+          wx.setStorageSync('userId', res.data.data.id);
           wx.switchTab({
             url: '/pages/eyecare/eyecare'
           });

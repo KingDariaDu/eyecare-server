@@ -8,6 +8,10 @@ Page({
   },
   onLoad(options) {
     this.loadResultData();
+    const token = wx.getStorageSync('token');
+    if (!token || token === '') {
+      wx.redirectTo({ url: '/pages/login/login' });
+    }
   },
   loadResultData() {
     if (!this.data.hasMore) return;
@@ -20,7 +24,7 @@ Page({
         pageSize: this.data.pageSize
       },
       success: (res) => {
-        if (res.data.code === 200) {
+        if (res.data.code === 0) {
           const newData = res.data.data || [];
           this.setData({
             resultList: this.data.resultList.concat(newData),

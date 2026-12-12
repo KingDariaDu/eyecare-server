@@ -85,7 +85,7 @@ Page({
       },
       data: {
         userId: userId,
-        examId: this.data.selectedExamIndex + 1,
+        examId: this.data.examList[this.data.selectedExamIndex].id,
         appointmentTime: this.data.appointmentDate
       },
       success: (res) => {
@@ -119,12 +119,12 @@ Page({
       },
       data: {
         pageNum: 1,
-        pageSize: 1
+        pageSize: 100
       },
       success: (res) => {
         if (res.data.code === 0) {
           this.setData({
-            examList: res.data.data.map(item => item.name)
+            examList: res.data.data.map(item => ({id: item.id, name: item.name}))
           });
         }
       }

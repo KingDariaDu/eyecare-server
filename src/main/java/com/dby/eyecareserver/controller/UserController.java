@@ -18,6 +18,7 @@ import org.springframework.web.bind.annotation.DeleteMapping;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.apache.commons.lang3.StringUtils;
+import java.util.Date;
 import org.springframework.web.bind.annotation.CrossOrigin;
 
 
@@ -60,6 +61,7 @@ public class UserController {
         user.setPassword(password);
         //记录token
         user.setToken(token);
+        user.setRegisterTime(new Date());
         boolean b = userService.save(user);
         return b ? ResultDto.ok().setMsg("注册成功").setData(user) : ResultDto.error().setMsg("注册失败");
 
@@ -87,7 +89,7 @@ public class UserController {
         System.out.println("用户存在: " + username + "尝试登录");
         String encryptedInput = SecureUtil.md5(password + user.getToken());
         if (user.getPassword().equals(encryptedInput)) {
-            return ResultDto.ok().setMsg("登录成功").setData(user).setCode(200);
+            return ResultDto.ok().setMsg("登录成功").setData(user);
         }
         return ResultDto.error().setMsg("密码错误");
     }

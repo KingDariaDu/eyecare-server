@@ -79,7 +79,7 @@ public class ResultController {
             queryWrapper.eq("exam_id", examId);
         }
         Page<Result> resultPage = resultService.page(page, queryWrapper);
-        return ResultDto.ok().setData(resultPage.getRecords()).setCode(200);
+        return ResultDto.ok().setData(resultPage.getRecords());
     }
 
     @Operation(summary = "更新检测结果")
