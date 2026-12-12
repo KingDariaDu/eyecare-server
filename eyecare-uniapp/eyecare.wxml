@@ -6,7 +6,9 @@
   <view class="nav" style="width: 520rpx; height: auto; display: flex; box-sizing: border-box">
     <navigator url="/pages/login/login" class="nav-item">登录</navigator>
     <navigator url="/pages/register/register" class="nav-item">注册</navigator>
+    <navigator url="/pages/survey/survey" class="nav-item">调查问卷</navigator>
     <navigator url="/pages/message/message" class="nav-item">留言反馈</navigator>
     <navigator url="/pages/result/result" class="nav-item">结果查询</navigator>
+    <navigator url="/pages/eyecare/eyecare" class="nav-item">项目检测</navigator>
   </view>
 </view>

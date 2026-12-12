@@ -1,8 +1,6 @@
 <!--pages/result/result.wxml-->
 <view class="container">
-  <view class="header">
-    <text>检测结果查询</text>
-  </view>
+  <view class="title">检测结果查询</view>
   
   <view class="result-list">
     <view class="table-container">

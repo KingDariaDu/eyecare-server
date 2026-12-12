@@ -1,17 +1,26 @@
 <view class="container">
-  <swiper indicator-dots autoplay interval="3000" duration="500">
-    <swiper-item>
-      <image src="../../images/banner1.jpg" mode="aspectFill"></image>
-    </swiper-item>
-    <swiper-item>
-      <image src="../../images/banner2.jpg" mode="aspectFill"></image>
-    </swiper-item>
-  </swiper>
-  
-  <view class="exam-list">
-    <view class="exam-item" wx:for="{{examList}}" wx:key="id">
-      <image src="{{item.image}}"></image>
-      <text>{{item.name}}</text>
+  <form bindsubmit="submitForm">
+    <view class="title">项目检测结果提交</view>
+    <view class="form-item">
+      <text>预约ID:</text>
+      <input name="appointmentId" placeholder="请输入预约ID" type="number" required/>
     </view>
-  </view>
+    <view class="form-item">
+      <text>检测项目ID:</text>
+      <input name="examId" placeholder="请输入检测项目ID" type="number" required/>
+    </view>
+    <view class="form-item">
+      <text>左眼视力:</text>
+      <input name="left_eye" placeholder="请输入左眼视力(如5.0)" type="text" required/>
+    </view>
+    <view class="form-item">
+      <text>右眼视力:</text>
+      <input name="right_eye" placeholder="请输入右眼视力(如4.8)" type="text" required/>
+    </view>
+    <button form-type="submit" type="primary">提交检测结果</button>
+  </form>
+</view>
+
+<view class="nav">
+  <navigator url="/pages/home/home" open-type="switchTab">返回首页</navigator>
 </view>

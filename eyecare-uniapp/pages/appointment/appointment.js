@@ -16,6 +16,20 @@ Page({
    */
   onLoad(options) {
     this.getExamList();
+    // 检查登录状态
+    const token = wx.getStorageSync('token');
+    if (token && token !== '') {
+      //如果登录了，就显示用户已经登录
+      wx.showToast({
+        title: '用户已经登录',
+        icon: 'success' 
+      })
+    } else {
+      wx.redirectTo({
+        url: '/pages/login/login'
+      });
+      return;
+    }
   },
   
   handleExamChange(e) {

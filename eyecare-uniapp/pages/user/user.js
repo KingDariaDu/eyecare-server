@@ -41,6 +41,9 @@ Page({
       });
     }
   },
+  inputId: function(e) {
+    this.setData({ id: e.detail.value });
+  },
   inputName: function(e) {
     this.setData({ name: e.detail.value });
   },
@@ -61,6 +64,9 @@ Page({
     wx.request({
       url: 'http://localhost:8888/user/update',
       method: 'POST',
+      header: {
+        'Content-Type': 'application/x-www-form-urlencoded'
+      },
       data: {
         id: this.data.id,
         name: this.data.name,

@@ -1,17 +1,34 @@
-// pages/eyecare/eyecare.js
 Page({
-  data: {
-    bannerList: [
-      { id: 1, image: '../../images/banner1.jpg' },
-      { id: 2, image: '../../images/banner2.jpg' }
-    ],
-    examList: [
-      { id: 1, name: '视力检测', image: '../../images/exam1.png' },
-      { id: 2, name: '色盲检测', image: '../../images/exam2.png' },
-      { id: 3, name: '散光检测', image: '../../images/exam3.png' }
-    ]
-  },
-  onLoad(options) {
-    // 页面加载时初始化数据
+  submitForm: function(e) {
+    const formData = e.detail.value;
+    const eyeData = {
+      left_eye: formData.left_eye,
+      right_eye: formData.right_eye
+    };
+    
+    wx.request({
+      url: 'http://localhost:8888/result/create',
+      method: 'POST',
+      header: {
+        'Content-Type': 'application/x-www-form-urlencoded'
+      },
+      data: {
+        appointmentId: formData.appointmentId,
+        examId: formData.examId,
+        data: JSON.stringify(eyeData)
+      },
+      success(res) {
+        wx.showToast({
+          title: '提交成功',
+          icon: 'success'
+        });
+      },
+      fail(err) {
+        wx.showToast({
+          title: '提交失败',
+          icon: 'error'
+        });
+      }
+    });
   }
-})
+});

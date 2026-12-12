@@ -1,7 +1,8 @@
 <view class="container">
   <view class="user-info">
+  <view class="title">用户信息</view>
     <input placeholder="用户ID" value="{{id}}" bindinput="inputId"  class="input" />
-    <view class="title">用户信息</view>
+    
     <input placeholder="用户名" value="{{username}}" bindinput="inputUsername" class="input" />
     <input placeholder="真实姓名" value="{{name}}" bindinput="inputName" class="input" />
     <picker mode="selector" range="['男','女']" bindchange="changeGender">

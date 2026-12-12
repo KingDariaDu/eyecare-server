@@ -104,6 +104,7 @@ public class UserController {
     public ResultDto updateUserInfo(Integer id, String name, String gender, Integer age, String email) {
         User user = userService.getById(id);
         if (user == null) {
+            System.out.println("用户不存在: " + id);
             return ResultDto.error().setMsg("用户不存在");
         }
         user.setName(name);

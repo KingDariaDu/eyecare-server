@@ -1,0 +1,35 @@
+<view class='container'>
+  <view class="title">视力调查问卷</view>
+  <form bindsubmit='formSubmit'>
+    <view class='form-item'>
+      <text>电子设备使用时长：</text>
+      <input name='deviceUsage' placeholder='请输入每天使用时长(小时)' />
+    </view>
+    
+    <view class='form-item'>
+      <text>是否戴眼镜：</text>
+      <radio-group name='wearGlasses'>
+        <label><radio value='是' />是</label>
+        <label><radio value='否' />否</label>
+      </radio-group>
+    </view>
+    
+    <view class='form-item'>
+      <text>是否定期检查视力：</text>
+      <radio-group name='regularCheck'>
+        <label><radio value='是' />是</label>
+        <label><radio value='否' />否</label>
+      </radio-group>
+    </view>
+    
+    <view class='form-item'>
+      <text>是否经常熬夜使用电子设备：</text>
+      <radio-group name='lateNightUsage'>
+        <label><radio value='是' />是</label>
+        <label><radio value='否' />否</label>
+      </radio-group>
+    </view>
+    
+    <button form-type='submit'>提交问卷</button>
+  </form>
+</view>

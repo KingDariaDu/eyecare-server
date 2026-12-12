@@ -36,7 +36,19 @@ public class ResultController {
         boolean success = resultService.save(result);
         return success ? ResultDto.ok().setMsg("结果创建成功").setData(result) : ResultDto.error().setMsg("结果创建失败");
     }
-
+    @Operation(summary = "创建调查结果")
+    @Parameters({
+        
+        @Parameter(name = "data", description = "检测结果数据(JSON格式)", required = true)
+    })
+    @PostMapping("/surveycreate")
+    public ResultDto createSurvey(String data) {
+        Result result = new Result();
+        result.setData(data);
+        result.setExamTime(new Date());
+        boolean success = resultService.save(result);
+        return success ? ResultDto.ok().setMsg("结果创建成功").setData(result) : ResultDto.error().setMsg("结果创建失败");
+    }
     @Operation(summary = "查询检测结果")
     @Parameter(name = "id", description = "结果ID", required = true)
     @GetMapping("/get")

@@ -6,7 +6,9 @@
     "pages/appointment/appointment",
     "pages/message/message",
     "pages/user/user",
-    "pages/result/result"
+    "pages/result/result",
+    "pages/eyecare/eyecare",
+    "pages/survey/survey"
   ],
   "window": {
     "navigationBarTitleText": "青少年视力调查",
