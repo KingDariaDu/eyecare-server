@@ -81,7 +81,19 @@
             <artifactId>hutool-all</artifactId>
             <version>5.8.26</version>
         </dependency>
-    </dependencies>
+    
+        <!-- Spring Security Crypto: BCrypt 密码加密 -->
+        <dependency>
+            <groupId>org.springframework.security</groupId>
+            <artifactId>spring-security-crypto</artifactId>
+            <version>6.3.4</version>
+        </dependency>
+        <!-- Jakarta Validation: 参数校验 -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-validation</artifactId>
+        </dependency>
+</dependencies>
 
     <build>
         <plugins>

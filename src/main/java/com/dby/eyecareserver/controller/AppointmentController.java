@@ -14,6 +14,10 @@ import org.springframework.web.bind.annotation.*;
 import java.util.Date;
 import org.springframework.format.annotation.DateTimeFormat;
 
+/**
+ * 预约管理控制器
+ * <p>提供预约创建、查询、分页列表、状态更新、取消接口。</p>
+ */
 @Tag(name = "预约管理")
 @RestController
 @RequestMapping("/appointment")

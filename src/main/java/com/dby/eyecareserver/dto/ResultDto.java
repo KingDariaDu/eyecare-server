@@ -5,6 +5,9 @@ import lombok.experimental.Accessors;
 /**
  * 统一返回结果的封装
  */
+/**
+ * 数据库实体类
+ */
 @Data
 @Accessors(chain = true)
 public class ResultDto {

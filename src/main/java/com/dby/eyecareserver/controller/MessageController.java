@@ -13,6 +13,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 import java.util.Date;
 
+/**
+ * 留言管理控制器
+ * <p>提供留言创建、查询、分页与删除接口。</p>
+ */
 @Tag(name = "留言管理")
 @RestController
 @RequestMapping("/message")

@@ -13,6 +13,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 import org.apache.commons.lang3.StringUtils;
 
+/**
+ * 眼科检查项目管理控制器
+ * <p>提供检查项目的增删改查与分页查询。</p>
+ */
 @Tag(name = "眼科项目管理")
 @RestController
 @RequestMapping("/exam")

@@ -13,6 +13,9 @@ import lombok.Data;
  * @TableName result
  */
 @TableName(value ="result")
+/**
+ * 数据库实体类
+ */
 @Data
 public class Result implements Serializable {
     /**

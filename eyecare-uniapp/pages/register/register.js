@@ -113,12 +113,9 @@ Page({
       return;
     }
 
-    wx.request({
-      url: 'http://localhost:8888/user/register',
+    getApp().request({
+      url: '/user/register',
       method: 'POST',
-      header: {
-        'Content-Type': 'application/x-www-form-urlencoded'
-      },
       data: {
         username: this.data.username,
         password: this.data.password,
@@ -130,6 +127,17 @@ Page({
             title: '注册成功',
             icon: 'success'
           });
+          wx.navigateTo({
+            url: '/pages/login/login'
+          });
+        } else {
+          wx.showToast({
+            title: res.data.msg || '注册失败',
+            icon: 'none'
+          });
+        }
+      }
+    });
           wx.navigateTo({
             url: '/pages/login/login'
           });

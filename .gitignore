@@ -1,10 +1,10 @@
-﻿target/
+target/
 app.log
 app_err.log
 run.log
 run_err.log
 *.bak
 分析报告.md
+.idea/
 node_modules/
 .DS_Store
-.idea/

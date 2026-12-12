@@ -61,8 +61,8 @@ Page({
   },
   updateUserInfo: function() {
     // 调用接口更新用户信息
-    wx.request({
-      url: 'http://localhost:8888/user/update',
+    getApp().request({
+      url: '/user/update',
       method: 'POST',
       header: {
         'Content-Type': 'application/x-www-form-urlencoded'

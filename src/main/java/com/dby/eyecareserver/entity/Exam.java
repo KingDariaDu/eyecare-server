@@ -12,6 +12,9 @@ import lombok.Data;
  * @TableName exam
  */
 @TableName(value ="exam")
+/**
+ * 数据库实体类
+ */
 @Data
 public class Exam implements Serializable {
     /**

@@ -13,6 +13,9 @@ import lombok.Data;
  * @TableName appointment
  */
 @TableName(value ="appointment")
+/**
+ * 数据库实体类
+ */
 @Data
 public class Appointment implements Serializable {
     /**

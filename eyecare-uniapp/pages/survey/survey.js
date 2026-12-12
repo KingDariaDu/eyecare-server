@@ -23,8 +23,8 @@ Page({
       late_night_usage: formData.lateNightUsage
     };
     
-    wx.request({
-      url: 'http://localhost:8888/result/create',
+    getApp().request({
+      url: '/result/create',
       method: 'POST',
       header: {
         'Content-Type': 'application/x-www-form-urlencoded'

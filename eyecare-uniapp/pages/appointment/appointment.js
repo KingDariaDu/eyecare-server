@@ -77,8 +77,8 @@ Page({
     }
     
     console.log('examId:', this.data.selectedExamIndex + 1);
-    wx.request({
-      url: 'http://localhost:8888/appointment/create',
+    getApp().request({
+      url: '/appointment/create',
       method: 'POST',
       header: {
         'Content-Type': 'application/x-www-form-urlencoded'
@@ -111,8 +111,8 @@ Page({
   },
   
   getExamList() {
-    wx.request({
-      url: 'http://localhost:8888/exam/list',
+    getApp().request({
+      url: '/exam/list',
       method: 'GET',
       header: {
         'Content-Type': 'application/x-www-form-urlencoded'

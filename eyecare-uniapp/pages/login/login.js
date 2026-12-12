@@ -100,12 +100,9 @@ Page({
       return;
     }
     
-    wx.request({
-      url: 'http://localhost:8888/user/login',
+    getApp().request({
+      url: '/user/login',
       method: 'POST',
-      header: {
-        'Content-Type': 'application/x-www-form-urlencoded'
-      },
       data: {
         username: this.data.username,
         password: this.data.password
@@ -116,6 +113,20 @@ Page({
             title: '登录成功',
             icon: 'success'
           });
+          wx.setStorageSync('token', res.data.data.token);
+          wx.setStorageSync('userId', res.data.data.user.id);
+          wx.setStorageSync('userInfo', res.data.data.user);
+          wx.switchTab({
+            url: '/pages/eyecare/eyecare'
+          });
+        } else {
+          wx.showToast({
+            title: res.data.msg || '登录失败',
+            icon: 'none'
+          });
+        }
+      }
+    });
           wx.setStorageSync('token', res.data.data.token);
           wx.setStorageSync('userId', res.data.data.id);
           wx.switchTab({

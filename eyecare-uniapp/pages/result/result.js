@@ -16,8 +16,8 @@ Page({
   loadResultData() {
     if (!this.data.hasMore) return;
     
-    wx.request({
-      url: 'http://localhost:8888/result/list',
+    getApp().request({
+      url: '/result/list',
       method: 'GET',
       data: {
         pageNum: this.data.pageNum,

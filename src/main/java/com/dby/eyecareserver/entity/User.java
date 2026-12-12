@@ -63,6 +63,9 @@ public class User implements Serializable {
     /**
      * 用于加密的随机盐
      */
+    /**
+     * 旧版加密盐字段 (已废弃: 改用BCrypt后不再使用, 保留兼容旧数据)
+     */
     private String token;
 
 

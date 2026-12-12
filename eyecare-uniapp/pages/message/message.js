@@ -22,8 +22,8 @@ Page({
 
   // 获取留言列表
   getMessages() {
-    wx.request({
-      url: 'http://localhost:8888/message/list',
+    getApp().request({
+      url: '/message/list',
       method: 'GET',
       data: {
         pageNum: 1,
@@ -71,8 +71,8 @@ Page({
       return;
     }
     
-    wx.request({
-      url: 'http://localhost:8888/message/create',
+    getApp().request({
+      url: '/message/create',
       method: 'POST',
       header: {
         'Content-Type': 'application/x-www-form-urlencoded'
