@@ -7,3 +7,4 @@ run_err.log
 分析报告.md
 node_modules/
 .DS_Store
+.idea/
