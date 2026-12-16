@@ -84,7 +84,7 @@
 | 小程序界面（CUA） | CUA Windows 系统输入（click useSystemInput / paste / pressKey）+ 窗口截图，真实操作 13 步 | 见 README「CUA 实际操作验收清单」：建预约/取消预约/录结果/保存资料/问卷/留言/退出登录/重登 全部通过；页面截图 7 张 docs/screenshots/wx-*.png |
 | 数据迁移 | db/migrate-v2.sql 在存量库执行 | 成功（role、索引、survey 表、回填 left_eye/right_eye） |
 
-> CUA 验收中发现并修复 2 个真 bug：① tabBar 5 张 PNG 图标文件头损坏（0x89 被替换字符吃掉）导致破图 → Pillow 重新生成 6 张 81×81 图标；② `<picker value="{{examIndex}}">` 初值 -1 为非法索引，点确定不触发 bindchange → 改为 `value="{{examIndex < 0 ? 0 : examIndex}}"`（录入页同理）。CUA 能点中模拟器页面元素与原生 picker/弹窗按钮；`switch` 控件在模拟器里点击无效（问卷用默认值提交），picker 的滚轮文字不出现在窗口截图里但选择生效。
+> CUA 验收中的两条事实更正：① tabBar 图标曾整体糊掉——根源是 81px 资源被缩放到实测 19px 显示（4.26 倍非整数缩放），已改为 57px（=19×3）像素对齐资源；② picker 未回显的原因是 CUA 只点了「确定」没有滚动滚轮（change 由滚动触发），同时把 `value` 的 -1 非法默认值改成合法索引属于健壮性修正。`switch` 组件在模拟器里 CUA 点击未生效（真机/人工点选正常），问卷以默认值 0 提交完成链路验证。
 
 ## 六、可扩展方向（答辩问答）
 
