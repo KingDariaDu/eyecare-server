@@ -9,7 +9,7 @@
     <view class="card">
       <view class="card-title">预约视力检查</view>
 
-      <picker mode="selector" range="{{exams}}" range-key="name" value="{{examIndex}}" bindchange="onExamChange">
+      <picker mode="selector" range="{{exams}}" range-key="name" value="{{examIndex < 0 ? 0 : examIndex}}" bindchange="onExamChange">
         <view class="form-item">
           <text class="form-label">检查项目</text>
           <text class="picker-value {{examIndex < 0 ? 'picker-placeholder' : ''}}">{{examIndex >= 0 ? exams[examIndex].name : '请选择检查项目'}}</text>

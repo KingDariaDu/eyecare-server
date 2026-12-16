@@ -3,7 +3,7 @@
     <view class="card-title">录入检测结果</view>
     <view class="tip">选择一条"已确认 / 已完成"的预约，录入本次检查的裸眼视力（5 分制）。</view>
 
-    <picker mode="selector" range="{{appointments}}" range-key="label" value="{{index}}" bindchange="onAppointmentChange">
+    <picker mode="selector" range="{{appointments}}" range-key="label" value="{{index < 0 ? 0 : index}}" bindchange="onAppointmentChange">
       <view class="form-item">
         <text class="form-label">预约记录</text>
         <text class="picker-value {{index < 0 ? 'picker-placeholder' : ''}}">{{index >= 0 ? appointments[index].label : '请选择预约记录'}}</text>

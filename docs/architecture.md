@@ -81,10 +81,10 @@
 | 后端接口回归 | Node fetch 脚本 `scripts/e2e-api.mjs`，65 项断言 | 65/65 通过 |
 | 管理后台 UI | Playwright + Edge headless，21 项断言（登录/错误密码/统计/6 个菜单/新增删除项目/回复留言/确认预约/刷新保持登录） | 21/21 通过，console error 0，page error 0 |
 | 小程序编译 | 微信开发者工具 Stable 1.06.2412050，lib 3.18.2 | 编译 0 error，仅 1 条 getSystemInfo 弃用提示 |
-| 小程序界面 | 真实鼠标驱动模拟器 + PrintWindow 抓帧 | 首页/我的/预约/检测结果/问卷/留言/录入结果 7 个页面截图（docs/screenshots/wx-*.png）；登录后问候与统计正确；picker 显示项目名而非 [object Object]；tabBar 高亮正确；视力历史与留言回复均渲染 |
+| 小程序界面（CUA） | CUA Windows 系统输入（click useSystemInput / paste / pressKey）+ 窗口截图，真实操作 13 步 | 见 README「CUA 实际操作验收清单」：建预约/取消预约/录结果/保存资料/问卷/留言/退出登录/重登 全部通过；页面截图 7 张 docs/screenshots/wx-*.png |
 | 数据迁移 | db/migrate-v2.sql 在存量库执行 | 成功（role、索引、survey 表、回填 left_eye/right_eye） |
 
-> 小程序模拟器为 native 渲染层（tabBar / picker 弹层 / 滚动选择），外部注入鼠标事件不生效；这部分交互仅能用真机或人工点选验证。
+> CUA 验收中发现并修复 2 个真 bug：① tabBar 5 张 PNG 图标文件头损坏（0x89 被替换字符吃掉）导致破图 → Pillow 重新生成 6 张 81×81 图标；② `<picker value="{{examIndex}}">` 初值 -1 为非法索引，点确定不触发 bindchange → 改为 `value="{{examIndex < 0 ? 0 : examIndex}}"`（录入页同理）。CUA 能点中模拟器页面元素与原生 picker/弹窗按钮；`switch` 控件在模拟器里点击无效（问卷用默认值提交），picker 的滚轮文字不出现在窗口截图里但选择生效。
 
 ## 六、可扩展方向（答辩问答）
 
