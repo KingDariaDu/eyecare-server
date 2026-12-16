@@ -1,26 +1,33 @@
 <view class="container">
-  <form bindsubmit="submitForm">
-    <view class="title">项目检测结果提交</view>
-    <view class="form-item">
-      <text>预约ID:</text>
-      <input name="appointmentId" placeholder="请输入预约ID" type="number" required/>
-    </view>
-    <view class="form-item">
-      <text>检测项目ID:</text>
-      <input name="examId" placeholder="请输入检测项目ID" type="number" required/>
-    </view>
-    <view class="form-item">
-      <text>左眼视力:</text>
-      <input name="left_eye" placeholder="请输入左眼视力(如5.0)" type="text" required/>
-    </view>
-    <view class="form-item">
-      <text>右眼视力:</text>
-      <input name="right_eye" placeholder="请输入右眼视力(如4.8)" type="text" required/>
-    </view>
-    <button form-type="submit" type="primary">提交检测结果</button>
-  </form>
-</view>
+  <view class="card">
+    <view class="card-title">录入检测结果</view>
+    <view class="tip">选择一条"已确认 / 已完成"的预约，录入本次检查的裸眼视力（5 分制）。</view>
 
-<view class="nav">
-  <navigator url="/pages/home/home" open-type="switchTab">返回首页</navigator>
+    <picker mode="selector" range="{{appointments}}" range-key="label" value="{{index}}" bindchange="onAppointmentChange">
+      <view class="form-item">
+        <text class="form-label">预约记录</text>
+        <text class="picker-value {{index < 0 ? 'picker-placeholder' : ''}}">{{index >= 0 ? appointments[index].label : '请选择预约记录'}}</text>
+        <text class="arrow">›</text>
+      </view>
+    </picker>
+
+    <view class="form-item">
+      <text class="form-label">左眼视力</text>
+      <input class="form-input" type="digit" placeholder="如 5.0" value="{{leftEye}}" bindinput="onLeftInput" />
+    </view>
+    <view class="form-item">
+      <text class="form-label">右眼视力</text>
+      <input class="form-input" type="digit" placeholder="如 4.8" value="{{rightEye}}" bindinput="onRightInput" />
+    </view>
+    <view class="form-item form-item-top">
+      <text class="form-label">备注</text>
+      <textarea class="form-textarea" placeholder="选填，如本次检查的其它指标" maxlength="200" value="{{remark}}" bindinput="onRemarkInput" />
+    </view>
+
+    <view class="btn-primary" bindtap="submit">{{submitting ? '提交中...' : '提交结果'}}</view>
+  </view>
+
+  <view wx:if="{{appointments.length === 0}}" class="card">
+    <view class="empty">暂无可录入的预约，请先预约并等待管理员确认</view>
+  </view>
 </view>

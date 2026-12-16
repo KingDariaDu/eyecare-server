@@ -1,17 +1,17 @@
 package com.dby.eyecareserver.vo;
 
+import com.dby.eyecareserver.common.DateFormats;
 import com.dby.eyecareserver.entity.User;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 /**
- * 用户视图对象 (VO)
- * <p>
- * 返回给前端时不暴露 password / token, 只暴露安全字段。
- * 通过静态工厂 from() 从实体转换。
- * </p>
+ * 用户视图对象：不包含 password / token 等敏感字段。
  */
 @Data
+@Schema(description = "用户信息")
 public class UserVO {
+
     private Integer id;
     private String username;
     private String name;
@@ -19,9 +19,10 @@ public class UserVO {
     private Integer age;
     private String phone;
     private String email;
-    private java.util.Date registerTime;
+    private String role;
+    private String roleText;
+    private String registerTime;
 
-    /** 由 User 实体安全转换 */
     public static UserVO from(User u) {
         if (u == null) return null;
         UserVO vo = new UserVO();
@@ -32,7 +33,9 @@ public class UserVO {
         vo.setAge(u.getAge());
         vo.setPhone(u.getPhone());
         vo.setEmail(u.getEmail());
-        vo.setRegisterTime(u.getRegisterTime());
+        vo.setRole(u.getRole());
+        vo.setRoleText("ADMIN".equalsIgnoreCase(u.getRole()) ? "管理员" : "普通用户");
+        vo.setRegisterTime(DateFormats.dateTime(u.getRegisterTime()));
         return vo;
     }
 }

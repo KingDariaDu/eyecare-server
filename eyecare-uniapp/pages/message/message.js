@@ -1,154 +1,69 @@
-// pages/message/message.js
+// 留言反馈页：提交留言 + 我的留言（含管理员回复）
+const api = require('../../utils/api');
+const auth = require('../../utils/auth');
+
 Page({
-
-  /**
-   * 页面的初始数据
-   */
   data: {
-    id: '',
-    content: ''
+    content: '',
+    list: [],
+    total: 0,
+    pageNum: 1,
+    pageSize: 10,
+    hasMore: true,
+    submitting: false
   },
 
-  /**
-   * 生命周期函数--监听页面加载
-   */
-  onLoad(options) {
-    this.getMessages();
-    const token = wx.getStorageSync('token');
-    if (!token || token === '') {
-      wx.redirectTo({ url: '/pages/login/login' });
-    }
-  },
-
-  // 获取留言列表
-  getMessages() {
-    getApp().request({
-      url: '/message/list',
-      method: 'GET',
-      data: {
-        pageNum: 1,
-        pageSize: 10
-      },
-      success: (res) => {
-        if (res.data.success) {
-          this.setData({
-            messages: res.data.data
-          });
-        }
-      }
-    });
-  },
-
-  // 输入用户ID
-  inputUserid(e) {
-    this.setData({
-      id: e.detail.value
-    });
-  },
-  
-  // 输入留言内容
-  inputContent(e) {
-    this.setData({
-      content: e.detail.value
-    });
-  },
-  
-  // 提交留言
-  handleSubmit() {
-    if (!this.data.id || this.data.id.trim() === '') {
-      wx.showToast({
-        title: '请输入用户ID',
-        icon: 'none'
-      });
+  onLoad() {
+    if (!auth.isLogin()) {
+      wx.navigateTo({ url: '/pages/login/login' });
       return;
     }
-    
-    if (!this.data.content || this.data.content.trim() === '') {
-      wx.showToast({
-        title: '请输入留言内容',
-        icon: 'none'
+    this.loadList(true);
+  },
+
+  async loadList(reset) {
+    const pageNum = reset ? 1 : this.data.pageNum;
+    if (!reset && !this.data.hasMore) return;
+    try {
+      const page = await api.myMessages(pageNum, this.data.pageSize);
+      const records = page.records || [];
+      const list = reset ? records : this.data.list.concat(records);
+      this.setData({
+        list,
+        total: page.total,
+        pageNum: pageNum + 1,
+        hasMore: list.length < page.total
       });
+    } catch (e) {
+      // 静默
+    }
+  },
+
+  onContentInput(e) {
+    this.setData({ content: e.detail.value });
+  },
+
+  async submit() {
+    if (this.data.submitting) return;
+    const content = (this.data.content || '').trim();
+    if (content.length < 2) {
+      wx.showToast({ title: '请至少输入 2 个字', icon: 'none' });
       return;
     }
-    
-    getApp().request({
-      url: '/message/create',
-      method: 'POST',
-      header: {
-        'Content-Type': 'application/x-www-form-urlencoded'
-      },
-      data: {
-        userId: parseInt(this.data.id),
-        content: this.data.content
-      },
-      success: (res) => {
-        if (res.data.success) {
-          wx.showToast({
-            title: '留言成功',
-            icon: 'success'
-          });
-          this.setData({
-            content: ''
-          });
-          this.getMessages();
-        }
-      }
-    });
+    this.setData({ submitting: true });
+    try {
+      await api.createMessage(content);
+      wx.showToast({ title: '留言成功', icon: 'success' });
+      this.setData({ content: '' });
+      this.loadList(true);
+    } catch (e) {
+      // 统一提示
+    } finally {
+      this.setData({ submitting: false });
+    }
   },
 
-  // 输入内容变化
-  handleContentChange(e) {
-    this.setData({
-      content: e.detail.value
-    });
-  },
-
-  /**
-   * 生命周期函数--监听页面初次渲染完成
-   */
-  onReady() {
-
-  },
-
-  /**
-   * 生命周期函数--监听页面显示
-   */
-  onShow() {
-
-  },
-
-  /**
-   * 生命周期函数--监听页面隐藏
-   */
-  onHide() {
-
-  },
-
-  /**
-   * 生命周期函数--监听页面卸载
-   */
-  onUnload() {
-
-  },
-
-  /**
-   * 页面相关事件处理函数--监听用户下拉动作
-   */
-  onPullDownRefresh() {
-
-  },
-
-  /**
-   * 页面上拉触底事件的处理函数
-   */
-  onReachBottom() {
-
-  },
-
-  /**
-   * 用户点击右上角分享
-   */
-  onShareAppMessage() {
-
+  loadMore() {
+    this.loadList(false);
   }
-})
+});

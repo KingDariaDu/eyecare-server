@@ -1,14 +1,65 @@
-<view class="container" style="height: auto; display: flex; box-sizing: border-box">
-  <view class="header">
-    <text>青少年视力调查</text>
+<view class="home">
+  <!-- 顶部信息区 -->
+  <view class="hero">
+    <view class="hero-title">青少年视力健康管理</view>
+    <view class="hero-sub">预约检查 · 记录档案 · 关注用眼习惯</view>
+    <view wx:if="{{isLogin}}" class="hero-user">
+      <text>你好，{{greetingName}}</text>
+      <text class="hero-link" bindtap="goUser">个人中心 ›</text>
+    </view>
+    <view wx:else class="hero-login" bindtap="goLogin">登录 / 注册，开启我的视力档案</view>
   </view>
-  <view class="welcome">欢迎使用青少年眼科服务管理系统</view>
-  <view class="nav" style="width: 520rpx; height: auto; display: flex; box-sizing: border-box">
-    <navigator url="/pages/login/login" class="nav-item">登录</navigator>
-    <navigator url="/pages/register/register" class="nav-item">注册</navigator>
-    <navigator url="/pages/survey/survey" class="nav-item">调查问卷</navigator>
-    <navigator url="/pages/message/message" class="nav-item">留言反馈</navigator>
-    <navigator url="/pages/result/result" class="nav-item">结果查询</navigator>
-    <navigator url="/pages/eyecare/eyecare" class="nav-item">项目检测</navigator>
+
+  <view class="container home-body">
+    <!-- 数据概览 -->
+    <view class="stats-row">
+      <view class="stat-card" bindtap="goAppointment">
+        <view class="stat-num">{{stats.appointmentCount}}</view>
+        <view class="stat-label">预约总数</view>
+      </view>
+      <view class="stat-card" bindtap="goAppointment">
+        <view class="stat-num">{{stats.pendingCount}}</view>
+        <view class="stat-label">待确认</view>
+      </view>
+      <view class="stat-card" bindtap="goResult">
+        <view class="stat-num">{{stats.resultCount}}</view>
+        <view class="stat-label">检查记录</view>
+      </view>
+    </view>
+
+    <!-- 最近一次预约 -->
+    <view wx:if="{{latest}}" class="card">
+      <view class="card-title">
+        <text>最近一次预约</text>
+        <text class="link" bindtap="goAppointment">全部 ›</text>
+      </view>
+      <view class="row">
+        <text class="latest-name">{{latest.examName}}</text>
+        <text class="tag {{latest.statusClass}}">{{latest.statusText}}</text>
+      </view>
+      <view class="muted" style="margin-top:12rpx">预约日期：{{latest.appointmentTime}}</view>
+    </view>
+
+    <!-- 功能入口 -->
+    <view class="grid">
+      <view class="grid-item" bindtap="goAppointment">
+        <view class="grid-icon icon-blue">约</view>
+        <view class="grid-text">预约检查</view>
+      </view>
+      <view class="grid-item" bindtap="goResult">
+        <view class="grid-icon icon-green">查</view>
+        <view class="grid-text">检查结果</view>
+      </view>
+      <view class="grid-item" bindtap="goSurvey">
+        <view class="grid-icon icon-orange">卷</view>
+        <view class="grid-text">调查问卷</view>
+      </view>
+      <view class="grid-item" bindtap="goMessage">
+        <view class="grid-icon icon-purple">言</view>
+        <view class="grid-text">留言反馈</view>
+      </view>
+    </view>
+
+    <view class="footer-tip">定期检查 · 科学用眼 · 每天户外 2 小时</view>
   </view>
 </view>

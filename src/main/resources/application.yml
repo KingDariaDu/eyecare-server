@@ -1,13 +1,72 @@
-spring:
-  datasource:
-    driver-class-name: com.mysql.cj.jdbc.Driver
-    url: jdbc:mysql://127.0.0.1:3306/eyecare
-    username: root
-    password: 123456
-  servlet:
-    multipart:
-      max-file-size: 10MB  #????????????
-      max-request-size: 100MB #?????????
-
+# ============================================================
+# 青少年视力调查系统 - 后端配置
+# 说明: 生产环境请通过环境变量覆盖数据库密码与令牌密钥
+#       (SPRING_DATASOURCE_PASSWORD / APP_SECURITY_TOKEN_SECRET)
+# ============================================================
 server:
   port: 8888
+  servlet:
+    encoding:
+      charset: UTF-8
+      force: true
+
+spring:
+  application:
+    name: eyecare-server
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://127.0.0.1:3306/eyecare?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+    username: ${SPRING_DATASOURCE_USERNAME:root}
+    password: ${SPRING_DATASOURCE_PASSWORD:123456}
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 2
+      connection-timeout: 30000
+      pool-name: eyecare-pool
+  jackson:
+    date-format: yyyy-MM-dd HH:mm:ss
+    time-zone: GMT+8
+    serialization:
+      write-dates-as-timestamps: false
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 100MB
+  web:
+    resources:
+      static-locations: classpath:/static/
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.slf4j.Slf4jImpl
+  global-config:
+    banner: false
+    db-config:
+      id-type: auto
+
+# 应用级配置
+app:
+  security:
+    # JWT 签名密钥（生产务必替换）
+    token-secret: ${APP_SECURITY_TOKEN_SECRET:eyecare-server-jwt-secret-2026}
+    # 令牌有效期（小时），默认 7 天
+    token-expire-hours: 168
+
+# knife4j 接口文档: http://localhost:8888/doc.html
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+knife4j:
+  enable: true
+  setting:
+    language: zh_cn
+
+logging:
+  level:
+    root: info
+    com.dby.eyecareserver: info
+  pattern:
+    console: "%d{HH:mm:ss.SSS} %-5level [%thread] %logger{36} - %msg%n"

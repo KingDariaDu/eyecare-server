@@ -13,7 +13,9 @@
   "window": {
     "navigationBarTitleText": "青少年视力调查",
     "navigationBarBackgroundColor": "#1E90FF",
-    "navigationBarTextStyle": "white"
+    "navigationBarTextStyle": "white",
+    "backgroundColor": "#f5f7fa",
+    "enablePullDownRefresh": false
   },
   "tabBar": {
     "list": [
@@ -36,9 +38,11 @@
         "selectedIconPath": "images/user-active.png"
       }
     ],
-    "color": "#999",
+    "color": "#8a97a5",
     "selectedColor": "#1E90FF",
-    "backgroundColor": "#fff",
-    "borderStyle": "black"
-  }
+    "backgroundColor": "#ffffff",
+    "borderStyle": "white"
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json"
 }

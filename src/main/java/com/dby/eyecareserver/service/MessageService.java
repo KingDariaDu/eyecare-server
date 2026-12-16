@@ -1,13 +1,24 @@
 package com.dby.eyecareserver.service;
 
-import com.dby.eyecareserver.entity.Message;
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.dby.eyecareserver.common.PageQuery;
+import com.dby.eyecareserver.common.PageResult;
+import com.dby.eyecareserver.dto.MessageCreateRequest;
+import com.dby.eyecareserver.entity.Message;
+import com.dby.eyecareserver.vo.MessageVO;
 
 /**
-* @author dby
-* @description 针对表【message】的数据库操作Service
-* @createDate 2025-03-07 22:29:48
-*/
+ * 留言业务接口。
+ */
 public interface MessageService extends IService<Message> {
 
+    MessageVO create(Integer userId, MessageCreateRequest req);
+
+    PageResult<MessageVO> pageMine(Integer userId, PageQuery query);
+
+    PageResult<MessageVO> pageAll(PageQuery query, Integer status);
+
+    MessageVO reply(Integer id, String reply);
+
+    void delete(Integer operatorId, boolean admin, Integer id);
 }

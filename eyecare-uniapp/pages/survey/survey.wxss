@@ -1,8 +1,27 @@
-/* pages/survey/survey.wxss */
-.title {
-  font-size: 24px;
-  font-weight: bold;
+.form-item-top {
+  align-items: flex-start;
+}
+
+.survey-item {
+  padding: 22rpx 0;
+  border-bottom: 1rpx solid #f0f2f5;
+}
+
+.survey-item:last-child {
+  border-bottom: none;
+}
+
+.survey-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+  margin: 12rpx 0;
+}
+
+.chip {
+  background: #f2f8ff;
   color: #1E90FF;
-  text-align: center;
-  margin-bottom: 30px;
+  font-size: 22rpx;
+  padding: 6rpx 16rpx;
+  border-radius: 999rpx;
 }

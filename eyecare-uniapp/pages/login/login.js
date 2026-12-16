@@ -1,159 +1,83 @@
-// pages/login/login.js
-Page({
+// 登录页：登录 + 忘记密码（凭用户名+手机号重置）
+const api = require('../../utils/api');
+const auth = require('../../utils/auth');
+const v = require('../../utils/validate');
 
-  /**
-   * 页面的初始数据
-   */
+Page({
   data: {
     username: '',
-    password: ''
+    password: '',
+    loading: false,
+    showReset: false,
+    resetForm: { username: '', phone: '', newPassword: '' }
   },
 
-  /**
-   * 生命周期函数--监听页面加载
-   */
-  onLoad(options) {
-
+  onLoad() {
+    if (auth.isLogin()) {
+      wx.switchTab({ url: '/eyecare' });
+    }
   },
 
-  navigateToRegister: function() {
-    wx.navigateTo({
-      url: '/pages/register/register'
-    });
+  onUsernameInput(e) {
+    this.setData({ username: e.detail.value });
   },
 
-  /**
-   * 生命周期函数--监听页面初次渲染完成
-   */
-  onReady() {
-
+  onPasswordInput(e) {
+    this.setData({ password: e.detail.value });
   },
 
-  /**
-   * 生命周期函数--监听页面显示
-   */
-  onShow() {
-
-  },
-
-  /**
-   * 生命周期函数--监听页面隐藏
-   */
-  onHide() {
-
-  },
-
-  /**
-   * 生命周期函数--监听页面卸载
-   */
-  onUnload() {
-
-  },
-
-  /**
-   * 页面相关事件处理函数--监听用户下拉动作
-   */
-  onPullDownRefresh() {
-
-  },
-
-  /**
-   * 页面上拉触底事件的处理函数
-   */
-  onReachBottom() {
-
-  },
-
-  /**
-   * 用户点击右上角分享
-   */
-  onShareAppMessage() {
-
-  },
-  
-  inputUsername: function(e) {
-    this.setData({
-      username: e.detail.value
-    });
-  },
-
-  inputPassword: function(e) {
-    this.setData({
-      password: e.detail.value
-    });
-  },
-
-  handleLogin: function() {
-    const that = this;
-    if (!this.data.username || this.data.username.trim() === '') {
-      wx.showToast({
-        title: '请输入用户名',
-        icon: 'none'
-      });
+  async handleLogin() {
+    if (this.data.loading) return;
+    const err = v.checkUsername(this.data.username) || v.checkPassword(this.data.password);
+    if (err) {
+      wx.showToast({ title: err, icon: 'none' });
       return;
     }
-    if (!this.data.password || this.data.password.trim() === '') {
-      wx.showToast({
-        title: '请输入密码',
-        icon: 'none'
-      });
-      return;
+    this.setData({ loading: true });
+    try {
+      const data = await api.login(this.data.username.trim(), this.data.password);
+      auth.setLogin(data.token, data.user);
+      wx.showToast({ title: '登录成功', icon: 'success' });
+      setTimeout(() => {
+        wx.switchTab({ url: '/eyecare' });
+      }, 500);
+    } catch (e) {
+      // 错误提示已由请求层统一处理
+    } finally {
+      this.setData({ loading: false });
     }
-    
-    getApp().request({
-      url: '/user/login',
-      method: 'POST',
-      data: {
-        username: this.data.username,
-        password: this.data.password
-      },
-      success(res) {
-        if (res.data.code === 0) {
-          wx.showToast({
-            title: '登录成功',
-            icon: 'success'
-          });
-          wx.setStorageSync('token', res.data.data.token);
-          wx.setStorageSync('userId', res.data.data.user.id);
-          wx.setStorageSync('userInfo', res.data.data.user);
-          wx.switchTab({
-            url: '/pages/eyecare/eyecare'
-          });
-        } else {
-          wx.showToast({
-            title: res.data.msg || '登录失败',
-            icon: 'none'
-          });
-        }
-      }
-    });
   },
 
-  testConnection: function() {
-    wx.request({
-      url: 'http://localhost:8888/user/login',
-      method: 'POST',
-      header: {
-        'Content-Type': 'application/x-www-form-urlencoded'
-      },
-      data: {
-        username: 'admin',
-        password: '123456'
-      },
-      success(res) {
-        console.log('测试响应:', res.data);
-        wx.showToast({
-          title: '测试数据已发送',
-          icon: 'none'
-        });
-      },
-      fail(err) {
-        console.error('测试错误:', err);
-        wx.showToast({
-          title: '测试失败: ' + err.errMsg,
-          icon: 'none'
-        });
-      }
-    });
+  goRegister() {
+    wx.navigateTo({ url: '/pages/register/register' });
+  },
+
+  goHome() {
+    wx.switchTab({ url: '/eyecare' });
+  },
+
+  toggleReset() {
+    this.setData({ showReset: !this.data.showReset });
+  },
+
+  onResetInput(e) {
+    const field = e.currentTarget.dataset.field;
+    this.setData({ ['resetForm.' + field]: e.detail.value });
+  },
+
+  async submitReset() {
+    const f = this.data.resetForm;
+    const err = v.checkUsername(f.username) || v.checkPhone(f.phone) || v.checkPassword(f.newPassword);
+    if (err) {
+      wx.showToast({ title: err, icon: 'none' });
+      return;
+    }
+    try {
+      await api.resetPassword({ username: f.username.trim(), phone: f.phone, newPassword: f.newPassword });
+      wx.showToast({ title: '密码已重置', icon: 'success' });
+      this.setData({ showReset: false, resetForm: { username: '', phone: '', newPassword: '' } });
+    } catch (e) {
+      // 统一提示
+    }
   }
-})
+});

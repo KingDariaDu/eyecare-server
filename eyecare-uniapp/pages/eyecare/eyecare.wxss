@@ -1,8 +1,16 @@
-/* pages/eyecare/eyecare.wxss */
-.title {
-  font-size: 24px;
-  font-weight: bold;
-  color: #1E90FF;
-  text-align: center;
-  margin-bottom: 30px;
+.tip {
+  font-size: 24rpx;
+  color: #8a97a5;
+  line-height: 1.7;
+  margin-bottom: 12rpx;
+}
+
+.form-item-top {
+  align-items: flex-start;
+}
+
+.arrow {
+  color: #c3ced9;
+  font-size: 34rpx;
+  margin-left: 10rpx;
 }

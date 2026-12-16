@@ -1,35 +1,49 @@
-<view class='container'>
-  <view class="title">视力调查问卷</view>
-  <form bindsubmit='formSubmit'>
-    <view class='form-item'>
-      <text>电子设备使用时长：</text>
-      <input name='deviceUsage' placeholder='请输入每天使用时长(小时)' />
+<view class="container">
+  <view class="card">
+    <view class="card-title">视力健康调查问卷</view>
+
+    <view class="form-item">
+      <text class="form-label">设备时长</text>
+      <input class="form-input" type="digit" placeholder="每天使用电子设备小时数" value="{{deviceHours}}" bindinput="onHoursInput" />
     </view>
-    
-    <view class='form-item'>
-      <text>是否戴眼镜：</text>
-      <radio-group name='wearGlasses'>
-        <label><radio value='是' />是</label>
-        <label><radio value='否' />否</label>
-      </radio-group>
+
+    <view class="form-item">
+      <text class="form-label">是否戴眼镜</text>
+      <switch checked="{{wearGlasses === 1}}" color="#1E90FF" bindchange="onWearChange" />
     </view>
-    
-    <view class='form-item'>
-      <text>是否定期检查视力：</text>
-      <radio-group name='regularCheck'>
-        <label><radio value='是' />是</label>
-        <label><radio value='否' />否</label>
-      </radio-group>
+
+    <view class="form-item">
+      <text class="form-label">定期检查视力</text>
+      <switch checked="{{regularCheck === 1}}" color="#1E90FF" bindchange="onCheckChange" />
     </view>
-    
-    <view class='form-item'>
-      <text>是否经常熬夜使用电子设备：</text>
-      <radio-group name='lateNightUsage'>
-        <label><radio value='是' />是</label>
-        <label><radio value='否' />否</label>
-      </radio-group>
+
+    <view class="form-item">
+      <text class="form-label">经常熬夜用眼</text>
+      <switch checked="{{lateNight === 1}}" color="#1E90FF" bindchange="onLateChange" />
     </view>
-    
-    <button form-type='submit'>提交问卷</button>
-  </form>
+
+    <view class="form-item form-item-top">
+      <text class="form-label">补充说明</text>
+      <textarea class="form-textarea" placeholder="选填" maxlength="200" value="{{remark}}" bindinput="onRemarkInput" />
+    </view>
+
+    <view class="btn-primary" bindtap="submit">{{submitting ? '提交中...' : '提交问卷'}}</view>
+  </view>
+
+  <view class="card">
+    <view class="card-title">我的提交记录</view>
+    <view wx:for="{{list}}" wx:key="id" class="survey-item">
+      <view class="row">
+        <text class="muted">{{item.createTime}}</text>
+        <text class="muted">设备 {{item.deviceHours}} 小时/天</text>
+      </view>
+      <view class="survey-tags">
+        <text class="chip">戴眼镜：{{item.wearGlasses === 1 ? '是' : '否'}}</text>
+        <text class="chip">定期检查：{{item.regularCheck === 1 ? '是' : '否'}}</text>
+        <text class="chip">熬夜用眼：{{item.lateNight === 1 ? '是' : '否'}}</text>
+      </view>
+      <view wx:if="{{item.remark}}" class="muted">备注：{{item.remark}}</view>
+    </view>
+    <view wx:if="{{list.length === 0}}" class="empty">还没有提交过问卷</view>
+  </view>
 </view>

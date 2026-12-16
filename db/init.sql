@@ -1,76 +1,118 @@
--- =====================================================
--- eyecare 数据库初始化脚本 (青少年视力调查系统)
--- 用法:  mysql -uroot -p -e "source E:/QQData/eyecare-server/db/init.sql"
--- 说明: 账号不在此脚本创建, 请通过注册接口 /user/register 自行注册
---       密码由 BCrypt 加密存储 (见 UserController)
--- =====================================================
+-- ============================================================
+-- eyecare 数据库初始化脚本（V2 企业级结构，全新部署用）
+-- 用法: mysql -uroot -p --default-character-set=utf8mb4 < db/init.sql
+-- 已有旧库升级请执行 db/migrate-v2.sql
+-- 默认管理员: admin / 123456 （首次登录后请立即修改）
+-- 密码使用 BCrypt 存储（每次 encode 自动加盐，不可逆）
+-- ============================================================
 CREATE DATABASE IF NOT EXISTS eyecare DEFAULT CHARSET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
 USE eyecare;
 
--- 用户表
-CREATE TABLE IF NOT EXISTS user (
-  id int NOT NULL AUTO_INCREMENT COMMENT '用户ID，主键，自增',
-  username varchar(255) NOT NULL COMMENT '用户名，唯一索引',
-  password varchar(255) NOT NULL COMMENT '密码，BCrypt加密存储',
-  name varchar(255) DEFAULT NULL COMMENT '用户真实姓名',
+-- ---------------- 用户表 ----------------
+CREATE TABLE IF NOT EXISTS `user` (
+  id int NOT NULL AUTO_INCREMENT COMMENT '用户ID',
+  username varchar(255) NOT NULL COMMENT '用户名（唯一）',
+  password varchar(255) NOT NULL COMMENT '密码（BCrypt）',
+  name varchar(255) DEFAULT NULL COMMENT '真实姓名',
   gender char(1) DEFAULT NULL COMMENT '性别',
   age int DEFAULT NULL COMMENT '年龄',
-  phone varchar(255) DEFAULT NULL COMMENT '电话号码',
-  email varchar(255) DEFAULT NULL COMMENT '电子邮箱',
+  phone varchar(255) DEFAULT NULL COMMENT '手机号',
+  email varchar(255) DEFAULT NULL COMMENT '邮箱',
+  role varchar(16) NOT NULL DEFAULT 'USER' COMMENT '角色 USER/ADMIN',
   register_time datetime DEFAULT NULL COMMENT '注册时间',
-  token varchar(255) DEFAULT NULL COMMENT '旧版加密盐(已废弃)',
+  token varchar(255) DEFAULT NULL COMMENT '旧版加密盐（已废弃，仅兼容历史数据）',
   PRIMARY KEY (id),
-  UNIQUE KEY username (username)
+  UNIQUE KEY username (username),
+  KEY idx_user_phone (phone)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='用户表';
 
--- 检查项目表 (删除会级联删除其预约与结果)
+-- ---------------- 检查项目表 ----------------
 CREATE TABLE IF NOT EXISTS exam (
-  id int NOT NULL AUTO_INCREMENT COMMENT '检测项目ID，主键，自增',
-  name varchar(255) NOT NULL COMMENT '检测项目名称',
-  description text COMMENT '检测项目描述',
+  id int NOT NULL AUTO_INCREMENT COMMENT '检查项目ID',
+  name varchar(255) NOT NULL COMMENT '项目名称',
+  description text COMMENT '项目说明',
   PRIMARY KEY (id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='检查项目表';
 
--- 预约表 (id 降序主键, 与原库一致)
+-- ---------------- 预约表 ----------------
+-- status: 0待确认 1已确认 2已完成 3已取消
 CREATE TABLE IF NOT EXISTS appointment (
-  id int NOT NULL AUTO_INCREMENT COMMENT '预约ID，主键，自增',
-  user_id int NOT NULL COMMENT '用户ID，外键关联用户表',
-  exam_id int NOT NULL COMMENT '检测项目ID，外键关联检测项目表',
-  appointment_time datetime NOT NULL COMMENT '预约时间',
-  status int NOT NULL DEFAULT 0 COMMENT '预约状态 0待确认/1已确认/2已取消',
+  id int NOT NULL AUTO_INCREMENT COMMENT '预约ID',
+  user_id int NOT NULL COMMENT '用户ID',
+  exam_id int NOT NULL COMMENT '检查项目ID',
+  appointment_time datetime NOT NULL COMMENT '预约日期',
+  status int NOT NULL DEFAULT 0 COMMENT '0待确认 1已确认 2已完成 3已取消',
+  remark varchar(255) DEFAULT NULL COMMENT '用户备注',
+  create_time datetime DEFAULT NULL COMMENT '创建时间',
+  update_time datetime DEFAULT NULL COMMENT '更新时间',
   PRIMARY KEY (id DESC) USING BTREE,
   KEY user_id (user_id),
   KEY exam_id (exam_id),
-  appointment_ibfk_1 FOREIGN KEY (user_id) REFERENCES user(id) ON DELETE CASCADE,
-  appointment_ibfk_2 FOREIGN KEY (exam_id) REFERENCES exam(id) ON DELETE CASCADE
+  KEY idx_app_user_time (user_id, appointment_time),
+  KEY idx_app_status (status),
+  CONSTRAINT appointment_ibfk_1 FOREIGN KEY (user_id) REFERENCES `user` (id) ON DELETE CASCADE,
+  CONSTRAINT appointment_ibfk_2 FOREIGN KEY (exam_id) REFERENCES exam (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='预约表';
 
--- 检测结果表
-CREATE TABLE IF NOT EXISTS result (
-  id int NOT NULL AUTO_INCREMENT COMMENT '检测结果ID，主键，自增',
-  appointment_id int NOT NULL COMMENT '预约ID，外键关联预约表',
-  exam_id int NOT NULL COMMENT '检测项目ID，外键关联检测项目表',
-  data text NOT NULL COMMENT '检测结果数据，JSON格式，如 {"left_eye":"5.0","right_eye":"4.8"}',
+-- ---------------- 检测结果表 ----------------
+CREATE TABLE IF NOT EXISTS `result` (
+  id int NOT NULL AUTO_INCREMENT COMMENT '结果ID',
+  appointment_id int NOT NULL COMMENT '预约ID',
+  exam_id int NOT NULL COMMENT '检查项目ID',
+  left_eye decimal(3,1) DEFAULT NULL COMMENT '左眼裸眼视力(5分制)',
+  right_eye decimal(3,1) DEFAULT NULL COMMENT '右眼裸眼视力(5分制)',
+  data text NULL COMMENT '扩展指标JSON（屈光度/眼轴/眼压等）',
+  remark varchar(255) DEFAULT NULL COMMENT '备注',
+  operator_id int DEFAULT NULL COMMENT '录入人ID',
   exam_time datetime NOT NULL COMMENT '检测时间',
+  create_time datetime DEFAULT NULL COMMENT '创建时间',
   PRIMARY KEY (id),
   KEY appointment_id (appointment_id),
   KEY exam_id (exam_id),
-  result_ibfk_1 FOREIGN KEY (appointment_id) REFERENCES appointment(id) ON DELETE CASCADE,
-  result_ibfk_2 FOREIGN KEY (exam_id) REFERENCES exam(id) ON DELETE CASCADE
+  KEY idx_result_exam_time (exam_id, exam_time),
+  KEY idx_result_time (exam_time),
+  CONSTRAINT result_ibfk_1 FOREIGN KEY (appointment_id) REFERENCES appointment (id) ON DELETE CASCADE,
+  CONSTRAINT result_ibfk_2 FOREIGN KEY (exam_id) REFERENCES exam (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='检测结果表';
 
--- 留言表
+-- ---------------- 留言表 ----------------
 CREATE TABLE IF NOT EXISTS message (
-  id int NOT NULL AUTO_INCREMENT COMMENT '留言ID，主键，自增',
-  user_id int NOT NULL COMMENT '用户ID，外键关联用户表',
+  id int NOT NULL AUTO_INCREMENT COMMENT '留言ID',
+  user_id int NOT NULL COMMENT '用户ID',
   content text NOT NULL COMMENT '留言内容',
+  status tinyint NOT NULL DEFAULT 0 COMMENT '0待回复 1已回复',
   create_time datetime NOT NULL COMMENT '留言时间',
+  reply varchar(500) DEFAULT NULL COMMENT '管理员回复',
+  reply_time datetime DEFAULT NULL COMMENT '回复时间',
   PRIMARY KEY (id),
   KEY user_id (user_id),
-  message_ibfk_1 FOREIGN KEY (user_id) REFERENCES user(id) ON DELETE CASCADE
+  KEY idx_msg_user_time (user_id, create_time),
+  KEY idx_msg_status (status),
+  CONSTRAINT message_ibfk_1 FOREIGN KEY (user_id) REFERENCES `user` (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='留言表';
 
--- 初始化检查项目 (10项)
+-- ---------------- 视力健康问卷表 ----------------
+CREATE TABLE IF NOT EXISTS survey (
+  id int NOT NULL AUTO_INCREMENT COMMENT '问卷ID',
+  user_id int NOT NULL COMMENT '用户ID',
+  device_hours double DEFAULT NULL COMMENT '每日电子设备使用时长(小时)',
+  wear_glasses tinyint NOT NULL DEFAULT 0 COMMENT '是否戴眼镜 0否1是',
+  regular_check tinyint NOT NULL DEFAULT 0 COMMENT '是否定期检查 0否1是',
+  late_night tinyint NOT NULL DEFAULT 0 COMMENT '是否熬夜使用设备 0否1是',
+  remark varchar(255) DEFAULT NULL COMMENT '补充说明',
+  create_time datetime DEFAULT NULL COMMENT '提交时间',
+  PRIMARY KEY (id),
+  KEY idx_survey_user (user_id, create_time),
+  CONSTRAINT survey_ibfk_1 FOREIGN KEY (user_id) REFERENCES `user` (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='视力健康调查问卷';
+
+-- ---------------- 初始化数据 ----------------
+-- 默认管理员 admin / 123456（BCrypt）
+INSERT INTO `user` (username, password, name, role, register_time)
+VALUES ('admin', '$2a$10$I4fJTLc98JHjuimS7Pj48O2PYkF3MHWWBIvINylH0mmbA32uz.2Aa', '系统管理员', 'ADMIN', NOW())
+ON DUPLICATE KEY UPDATE role = 'ADMIN';
+
+-- 检查项目（10 项）
 INSERT INTO exam (id, name, description) VALUES
 (1, '裸眼视力检查', '在不佩戴任何矫正眼镜的情况下测量视力，通常使用E字视力表（五分制或小数记录法）。例如，8岁以上儿童裸眼视力应达到5.0（1.0），低于此值可能提示视力异常'),
 (2, '屈光度检查', '项目细分：球镜（DS）：表示近视（负值，如-1.25D为125度近视）或远视（正值，如+2.00D为200度远视）。柱镜（DC）：表示散光度数（如-1.50D为150度散光），需结合轴位（散光方向）综合评估。等效球镜（SE）：综合球镜和柱镜的数值，用于评估远视储备。检测方法：通常通过电脑验光仪或综合验光仪完成'),
@@ -80,5 +122,6 @@ INSERT INTO exam (id, name, description) VALUES
 (6, '视功能检查', '调节功能：评估眼睛调节能力，如调节幅度和灵敏度。融合与立体视：测试双眼协同工作和立体视觉能力。眼位检查：判断是否存在斜视或隐斜视，影响配镜处方'),
 (7, '裂隙灯与眼底检查', '裂隙灯检查：观察眼睑、角膜、结膜等前节结构，排除炎症或器质性病变。眼底检查：通过检眼镜观察视网膜、视神经等，筛查高度近视可能引发的豹纹状眼底、视网膜脱离等病变'),
 (8, '远视储备评估', '通过散瞳验光后的等效球镜值判断生理性远视储备量（如6岁儿童应有约+1.50D远视）。意义：远视储备过早消耗（如低于同龄标准）提示近视高风险，需加强防控'),
-(10, '问卷调查', '第一次青少年视力调查')
-ON DUPLICATE KEY UPDATE name=VALUES(name), description=VALUES(description);
+(9, '角膜曲率检查', '通过角膜曲率计测量角膜前表面曲率半径，评估散光来源与角膜形态，是角膜塑形镜验配和屈光发育评估的重要依据'),
+(10, '双眼视觉综合评估', '综合评估双眼协调、调节灵敏度与立体视功能，判断是否存在集合不足、调节滞后等双眼视功能异常')
+ON DUPLICATE KEY UPDATE name = VALUES(name), description = VALUES(description);

@@ -1,76 +1,63 @@
-.container {
+.login-page {
+  min-height: 100vh;
+  padding: 60rpx 40rpx;
+  box-sizing: border-box;
+  background: linear-gradient(180deg, #eaf4ff 0%, #f5f7fa 40%);
+}
+
+.brand {
+  text-align: center;
+  margin: 40rpx 0 50rpx;
+}
+
+.brand-logo {
+  width: 120rpx;
+  height: 120rpx;
+  line-height: 120rpx;
+  margin: 0 auto 24rpx;
+  border-radius: 36rpx;
+  background: linear-gradient(135deg, #4aa8ff, #1E90FF);
+  color: #ffffff;
+  font-size: 52rpx;
+  font-weight: 700;
+  box-shadow: 0 12rpx 30rpx rgba(30, 144, 255, 0.3);
+}
+
+.brand-title {
+  font-size: 38rpx;
+  font-weight: 700;
+  color: #1f2d3d;
+}
+
+.brand-sub {
+  font-size: 24rpx;
+  color: #8a97a5;
+  margin-top: 12rpx;
+}
+
+.login-card {
+  background: #ffffff;
+  border-radius: 24rpx;
+  padding: 20rpx 32rpx 32rpx;
+  margin-bottom: 28rpx;
+  box-shadow: 0 10rpx 30rpx rgba(30, 144, 255, 0.08);
+}
+
+.login-links {
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 20px;
-  background-color: #f5f7fa;
-}
-
-.header {
-  width: 100%;
-  text-align: center;
-  margin-bottom: 30px;
-}
-.title {
-  font-size: 24px;
-  font-weight: bold;
-  color: #1E90FF;
-  text-align: center;
-  margin-bottom: 30px;
-}
-.header text {
-  font-size: 24px;
-  font-weight: bold;
+  justify-content: space-between;
+  margin-top: 26rpx;
+  font-size: 24rpx;
   color: #1E90FF;
 }
 
-.form-container {
-  width: 80%;
-  margin-bottom: 20px;
+.ph {
+  color: #b7c2ce;
 }
 
-.input-group {
-  margin-bottom: 15px;
-}
-
-.input-label {
-  font-size: 16px;
-  color: #666;
-  margin-bottom: 5px;
-}
-
-.input-field {
-  width: 100%;
-  padding: 12px 15px;
-  border: 1px solid #ddd;
-  border-radius: 8px;
-  font-size: 16px;
-}
-
-.submit-btn {
-  background-color: #1E90FF;
-  color: white;
-  padding: 15px 20px;
-  width: 100%;
-  border: none;
-  border-radius: 8px;
+.back-home {
   text-align: center;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
-  transition: all 0.3s ease;
-}
-
-.submit-btn:active {
-  transform: translateY(2px);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-}
-
-.toggle-text {
-  text-align: center;
-  color: #666;
-  margin-top: 15px;
-}
-
-.toggle-link {
-  color: #1E90FF;
-  text-decoration: none;
+  color: #8a97a5;
+  font-size: 24rpx;
+  margin-top: 20rpx;
 }

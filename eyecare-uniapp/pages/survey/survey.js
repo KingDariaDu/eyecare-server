@@ -1,51 +1,79 @@
+// 调查问卷页：结构化问卷 + 我的提交记录
+const api = require('../../utils/api');
+const auth = require('../../utils/auth');
+
 Page({
-  onLoad(options) {
-    const token = wx.getStorageSync('token');
-    if (!token || token === '') {
-      wx.redirectTo({ url: '/pages/login/login' });
-    }
-  },
   data: {
-    questions: {
-      deviceUsage: '',
-      wearGlasses: '',
-      regularCheck: '',
-      lateNightUsage: ''
+    deviceHours: '',
+    wearGlasses: 0,
+    regularCheck: 0,
+    lateNight: 0,
+    remark: '',
+    submitting: false,
+    list: [],
+    loading: false
+  },
+
+  onLoad() {
+    if (!auth.isLogin()) {
+      wx.navigateTo({ url: '/pages/login/login' });
+      return;
+    }
+    this.loadHistory();
+  },
+
+  async loadHistory() {
+    try {
+      const list = await api.mySurveys() || [];
+      this.setData({ list });
+    } catch (e) {
+      // 静默
     }
   },
-  
-  formSubmit: function(e) {
-    const formData = e.detail.value;
-    const surveyData = {
-      device_usage: formData.deviceUsage,
-      wear_glasses: formData.wearGlasses,
-      regular_check: formData.regularCheck,
-      late_night_usage: formData.lateNightUsage
-    };
-    
-    getApp().request({
-      url: '/result/create',
-      method: 'POST',
-      header: {
-        'Content-Type': 'application/x-www-form-urlencoded'
-      },
-      data: {
-        appointmentId:1,
-        examId:10,
-        data: JSON.stringify(surveyData)
-      },
-      success(res) {
-        wx.showToast({
-          title: '提交成功',
-          icon: 'success'
-        });
-      },
-      fail(err) {
-        wx.showToast({
-          title: '提交失败',
-          icon: 'error'
-        });
-      }
-    });
+
+  onHoursInput(e) {
+    this.setData({ deviceHours: e.detail.value });
+  },
+
+  onRemarkInput(e) {
+    this.setData({ remark: e.detail.value });
+  },
+
+  onWearChange(e) {
+    this.setData({ wearGlasses: e.detail.value ? 1 : 0 });
+  },
+
+  onCheckChange(e) {
+    this.setData({ regularCheck: e.detail.value ? 1 : 0 });
+  },
+
+  onLateChange(e) {
+    this.setData({ lateNight: e.detail.value ? 1 : 0 });
+  },
+
+  async submit() {
+    if (this.data.submitting) return;
+    const hours = Number(this.data.deviceHours);
+    if (this.data.deviceHours === '' || isNaN(hours) || hours < 0 || hours > 24) {
+      wx.showToast({ title: '请填写 0~24 小时的设备使用时长', icon: 'none' });
+      return;
+    }
+    this.setData({ submitting: true });
+    try {
+      await api.submitSurvey({
+        deviceHours: hours,
+        wearGlasses: this.data.wearGlasses,
+        regularCheck: this.data.regularCheck,
+        lateNight: this.data.lateNight,
+        remark: this.data.remark || undefined
+      });
+      wx.showToast({ title: '提交成功', icon: 'success' });
+      this.setData({ deviceHours: '', wearGlasses: 0, regularCheck: 0, lateNight: 0, remark: '' });
+      this.loadHistory();
+    } catch (e) {
+      // 统一提示
+    } finally {
+      this.setData({ submitting: false });
+    }
   }
 });

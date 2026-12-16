@@ -1,70 +1,70 @@
-.container {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  background-color: #f5f7fa;
+.latest-card {
+  background: linear-gradient(160deg, #ffffff, #f2f8ff);
 }
 
-.table-container {
-  width: 100%;
+.vision-row {
   display: flex;
-  flex-direction: column;
+  gap: 24rpx;
+  margin: 8rpx 0 20rpx;
 }
 
-.table-row {
-  display: flex;
-  width: 100%;
-}
-
-.table-cell {
+.eye-box {
   flex: 1;
+  background: #ffffff;
+  border-radius: 16rpx;
+  padding: 24rpx 0;
   text-align: center;
-  border: 1px solid #ddd;
-  white-space: normal;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  padding: 8px;
+  border: 1rpx solid #e6f1ff;
 }
 
-.header-row .table-cell {
-  background-color: #1E90FF;
-  color: white;
-  font-weight: bold;
+.eye-label {
+  font-size: 24rpx;
+  color: #8a97a5;
 }
 
-
-.title {
-  font-size: 24px;
-  font-weight: bold;
+.eye-value {
+  font-size: 56rpx;
+  font-weight: 700;
   color: #1E90FF;
-  text-align: center;
-  margin-bottom: 30px;
+  margin-top: 6rpx;
 }
 
-.welcome {
-  font-size: 18px;
-  color: #666;
-  margin-bottom: 30px;
-}
-
-.nav {
+.diff-line {
   display: flex;
-  flex-direction: column;
-  width: 80%;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 24rpx;
 }
 
-.nav-item {
-  background-color: #1E90FF;
-  color: white;
-  padding: 15px 20px;
-  margin-bottom: 15px;
-  border-radius: 8px;
+.diff-up { color: #52c41a; }
+.diff-down { color: #fa8c16; }
+.diff-flat { color: #8a97a5; }
+
+.result-item {
+  padding: 22rpx 0;
+  border-bottom: 1rpx solid #f0f2f5;
+}
+
+.result-item:last-child {
+  border-bottom: none;
+}
+
+.result-name {
+  font-size: 30rpx;
+  font-weight: 600;
+}
+
+.result-meta {
+  display: flex;
+  gap: 40rpx;
+  margin-top: 12rpx;
+  font-size: 26rpx;
+  color: #3d4d5c;
+}
+
+.load-more {
   text-align: center;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
-  transition: all 0.3s ease;
-}
-
-.nav-item:active {
-  transform: translateY(2px);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  color: #1E90FF;
+  font-size: 26rpx;
+  padding: 24rpx 0 8rpx;
 }

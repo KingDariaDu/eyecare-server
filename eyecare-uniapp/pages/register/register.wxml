@@ -1,11 +1,34 @@
-<view class="container">
-  <view class="register-box">
-    <view class="title">用户注册</view>
-    <input placeholder="请输入用户名" bindinput="inputUsername" class="input" />
-    <input placeholder="请输入密码" password bindinput="inputPassword" class="input" />
-    <input placeholder="请确认密码" password bindinput="inputConfirmPassword" class="input" />
-    <input placeholder="请输入电话号码" bindinput="inputPhone" class="input" />
-    <button type="primary" bindtap="handleRegister">注册</button>
-    <view class="login-link" bindtap="navigateToLogin">已有账号？立即登录</view>
+<view class="login-page">
+  <view class="brand">
+    <view class="brand-logo">注</view>
+    <view class="brand-title">创建账号</view>
+    <view class="brand-sub">注册后即可预约视力检查并建立档案</view>
+  </view>
+
+  <view class="login-card">
+    <view class="form-item">
+      <text class="form-label">用户名</text>
+      <input class="form-input" placeholder="3~20 位字母/数字/下划线" placeholder-class="ph" value="{{username}}" data-field="username" bindinput="onInput" />
+    </view>
+    <view class="form-item">
+      <text class="form-label">手机号</text>
+      <input class="form-input" type="number" maxlength="11" placeholder="用于找回密码" placeholder-class="ph" value="{{phone}}" data-field="phone" bindinput="onInput" />
+    </view>
+    <view class="form-item">
+      <text class="form-label">密码</text>
+      <input class="form-input" password placeholder="6~32 位" placeholder-class="ph" value="{{password}}" data-field="password" bindinput="onInput" />
+    </view>
+    <view class="form-item">
+      <text class="form-label">确认密码</text>
+      <input class="form-input" password placeholder="再次输入密码" placeholder-class="ph" value="{{confirmPassword}}" data-field="confirmPassword" bindinput="onInput" />
+    </view>
+    <view class="form-item">
+      <text class="form-label">真实姓名</text>
+      <input class="form-input" placeholder="选填" placeholder-class="ph" value="{{name}}" data-field="name" bindinput="onInput" />
+    </view>
+    <view class="btn-primary" bindtap="handleRegister">{{loading ? '注册中...' : '注册'}}</view>
+    <view class="login-links">
+      <text bindtap="goLogin">已有账号？返回登录</text>
+    </view>
   </view>
 </view>

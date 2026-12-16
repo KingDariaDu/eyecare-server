@@ -1,10 +1,46 @@
-<view class="container">
-  <view class="login-box">
-    <view class="title">青少年眼科服务</view>
-    <input placeholder="请输入用户名" value="{{username}}" bindinput="inputUsername" class="input" />
-    <input placeholder="请输入密码" value="{{password}}" bindinput="inputPassword" class="input" />
-    <button type="primary" bindtap="handleLogin">登录</button>
-    <!-- <button type="warn" bindtap="testConnection" style="margin-top: 20rpx;">测试连接</button> -->
-    <view class="register-link" bindtap="navigateToRegister">没有账号？立即注册</view>
+<view class="login-page">
+  <view class="brand">
+    <view class="brand-logo">视</view>
+    <view class="brand-title">青少年视力健康服务</view>
+    <view class="brand-sub">登录后预约检查、查看视力档案</view>
   </view>
+
+  <view class="login-card">
+    <view class="card-title">账号登录</view>
+    <view class="form-item">
+      <text class="form-label">用户名</text>
+      <input class="form-input" placeholder="请输入用户名" placeholder-class="ph" value="{{username}}" bindinput="onUsernameInput" />
+    </view>
+    <view class="form-item">
+      <text class="form-label">密码</text>
+      <input class="form-input" password placeholder="请输入密码" placeholder-class="ph" value="{{password}}" bindinput="onPasswordInput" />
+    </view>
+    <view class="btn-primary" bindtap="handleLogin">{{loading ? '登录中...' : '登录'}}</view>
+    <view class="login-links">
+      <text bindtap="goRegister">没有账号？立即注册</text>
+      <text bindtap="toggleReset">忘记密码</text>
+    </view>
+  </view>
+
+  <view wx:if="{{showReset}}" class="login-card">
+    <view class="card-title">
+      <text>重置密码</text>
+      <text class="link" bindtap="toggleReset">收起</text>
+    </view>
+    <view class="form-item">
+      <text class="form-label">用户名</text>
+      <input class="form-input" placeholder="注册时的用户名" value="{{resetForm.username}}" data-field="username" bindinput="onResetInput" />
+    </view>
+    <view class="form-item">
+      <text class="form-label">手机号</text>
+      <input class="form-input" type="number" maxlength="11" placeholder="注册时预留手机号" value="{{resetForm.phone}}" data-field="phone" bindinput="onResetInput" />
+    </view>
+    <view class="form-item">
+      <text class="form-label">新密码</text>
+      <input class="form-input" password placeholder="6~32 位新密码" value="{{resetForm.newPassword}}" data-field="newPassword" bindinput="onResetInput" />
+    </view>
+    <view class="btn-plain" bindtap="submitReset">确认重置</view>
+  </view>
+
+  <view class="back-home" bindtap="goHome">先随便看看 ›</view>
 </view>

@@ -1,13 +1,61 @@
 <view class="container">
-  <view class="appointment-box">
-    <view class="title">预约管理</view>
-    <picker mode="selector" mode="date" bindchange="handleDateChange">
-      <view class="picker" style="color: green">选择预约日期</view>
-    </picker>
-    <input placeholder="用户ID" bindchange="inputUserid" class="input" />
-    <picker mode="selector" range="{{examList}}" bindchange="handleExamChange">
-      <view class="picker" style="color: green">选择预约项目</view>
-    </picker>
-    <button type="primary" bindtap="handleSubmit">提交预约</button>
+  <view wx:if="{{!isLogin}}" class="card">
+    <view class="empty">登录后即可预约视力检查</view>
+    <view class="btn-primary" bindtap="goLogin">去登录</view>
   </view>
+
+  <block wx:else>
+    <!-- 创建预约 -->
+    <view class="card">
+      <view class="card-title">预约视力检查</view>
+
+      <picker mode="selector" range="{{exams}}" range-key="name" value="{{examIndex}}" bindchange="onExamChange">
+        <view class="form-item">
+          <text class="form-label">检查项目</text>
+          <text class="picker-value {{examIndex < 0 ? 'picker-placeholder' : ''}}">{{examIndex >= 0 ? exams[examIndex].name : '请选择检查项目'}}</text>
+          <text class="arrow">›</text>
+        </view>
+      </picker>
+
+      <picker mode="date" start="{{today}}" value="{{date}}" bindchange="onDateChange">
+        <view class="form-item">
+          <text class="form-label">预约日期</text>
+          <text class="picker-value">{{date}}</text>
+          <text class="arrow">›</text>
+        </view>
+      </picker>
+
+      <view class="form-item form-item-top">
+        <text class="form-label">备注</text>
+        <textarea class="form-textarea" placeholder="选填，如方便到店的时间段" maxlength="200" value="{{remark}}" bindinput="onRemarkInput" />
+      </view>
+
+      <view class="btn-primary" bindtap="submit">{{submitting ? '提交中...' : '提交预约'}}</view>
+    </view>
+
+    <!-- 我的预约 -->
+    <view class="card">
+      <view class="card-title">
+        <text>我的预约</text>
+        <text class="muted">共 {{total}} 条</text>
+      </view>
+
+      <view wx:for="{{list}}" wx:key="id" class="appt-item">
+        <view class="row">
+          <text class="appt-name">{{item.examName}}</text>
+          <text class="tag {{item.statusClass}}">{{item.statusText}}</text>
+        </view>
+        <view class="muted appt-meta">预约日期：{{item.appointmentTime}}</view>
+        <view wx:if="{{item.remark}}" class="muted appt-meta">备注：{{item.remark}}</view>
+        <view class="appt-actions">
+          <text wx:if="{{item.status === 0 || item.status === 1}}" class="btn-danger-text" data-id="{{item.id}}" bindtap="cancel">取消预约</text>
+          <text wx:if="{{item.status === 1}}" class="link-text" data-id="{{item.id}}" data-exam="{{item.examId}}" data-name="{{item.examName}}" bindtap="goDetect">录入结果</text>
+          <text wx:if="{{item.status === 2}}" class="link-text" bindtap="goResult">查看结果</text>
+        </view>
+      </view>
+
+      <view wx:if="{{list.length === 0}}" class="empty">还没有预约记录，先约一次检查吧</view>
+      <view wx:if="{{hasMore && list.length > 0}}" class="load-more" bindtap="loadMore">加载更多</view>
+    </view>
+  </block>
 </view>

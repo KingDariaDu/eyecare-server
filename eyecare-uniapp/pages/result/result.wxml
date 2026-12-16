@@ -1,26 +1,56 @@
-<!--pages/result/result.wxml-->
 <view class="container">
-  <view class="title">检测结果查询</view>
-  
-  <view class="result-list">
-    <view class="table-container">
-      <view class="table-row header-row">
-        <view class="table-cell">ID</view>
-        <view class="table-cell">预约ID</view>
-        <view class="table-cell">检查ID</view>
-        <view class="table-cell">数据</view>
-        <view class="table-cell">检查时间</view>
-      </view>
-      <block wx:for="{{resultList}}" wx:key="id">
-        <view class="table-row">
-          <view class="table-cell">{{item.id}}</view>
-          <view class="table-cell">{{item.appointmentId}}</view>
-          <view class="table-cell">{{item.examId}}</view>
-          <view class="table-cell">{{item.data}}</view>
-          <view class="table-cell">{{item.examTime}}</view>
-        </view>
-      </block>
-    </view>
-    <view wx:if="{{!hasMore}}" class="no-more">没有更多数据了</view>
+  <view wx:if="{{!isLogin}}" class="card">
+    <view class="empty">登录后查看你的检查结果</view>
+    <view class="btn-primary" bindtap="goLogin">去登录</view>
   </view>
+
+  <block wx:else>
+    <!-- 最近一次 -->
+    <view wx:if="{{latest}}" class="card latest-card">
+      <view class="card-title">
+        <text>最近一次检查</text>
+        <text class="muted">{{latest.examTime}}</text>
+      </view>
+      <view class="vision-row">
+        <view class="eye-box">
+          <view class="eye-label">左眼</view>
+          <view class="eye-value">{{latest.leftEye || '-'}}</view>
+        </view>
+        <view class="eye-box">
+          <view class="eye-label">右眼</view>
+          <view class="eye-value">{{latest.rightEye || '-'}}</view>
+        </view>
+      </view>
+      <view class="diff-line">
+        <text class="diff-{{diffTrend}}">{{diffText}}</text>
+        <text class="muted">项目：{{latest.examName}}</text>
+      </view>
+      <view wx:if="{{latest.remark}}" class="muted" style="margin-top:10rpx">备注：{{latest.remark}}</view>
+    </view>
+
+    <!-- 历史记录 -->
+    <view class="card">
+      <view class="card-title">
+        <text>历史记录</text>
+        <text class="muted">共 {{total}} 条</text>
+      </view>
+
+      <view wx:for="{{list}}" wx:key="id" class="result-item">
+        <view class="row">
+          <text class="result-name">{{item.examName}}</text>
+          <text class="muted">{{item.examTime}}</text>
+        </view>
+        <view class="result-meta">
+          <text>左眼 {{item.leftEye || '-'}}</text>
+          <text>右眼 {{item.rightEye || '-'}}</text>
+        </view>
+        <view wx:if="{{item.remark}}" class="muted">备注：{{item.remark}}</view>
+      </view>
+
+      <view wx:if="{{list.length === 0}}" class="empty">还没有检查记录</view>
+      <view wx:if="{{hasMore && list.length > 0}}" class="load-more" bindtap="loadMore">加载更多</view>
+    </view>
+
+    <view wx:if="{{list.length === 0}}" class="btn-plain" bindtap="goAppointment">去预约检查</view>
+  </block>
 </view>

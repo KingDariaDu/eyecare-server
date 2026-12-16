@@ -8,3 +8,6 @@ run_err.log
 .idea/
 node_modules/
 .DS_Store
+
+*.tmpdir/
+.vite/

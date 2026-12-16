@@ -1,77 +1,64 @@
 package com.dby.eyecareserver.controller;
 
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.dby.eyecareserver.dto.ResultDto;
-import com.dby.eyecareserver.entity.Message;
+import com.dby.eyecareserver.common.ApiResponse;
+import com.dby.eyecareserver.common.PageQuery;
+import com.dby.eyecareserver.common.PageResult;
+import com.dby.eyecareserver.dto.MessageCreateRequest;
+import com.dby.eyecareserver.dto.MessageReplyRequest;
+import com.dby.eyecareserver.enums.Role;
+import com.dby.eyecareserver.security.RequireRole;
+import com.dby.eyecareserver.security.UserContext;
 import com.dby.eyecareserver.service.MessageService;
+import com.dby.eyecareserver.vo.MessageVO;
 import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.Parameter;
-import io.swagger.v3.oas.annotations.Parameters;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.beans.factory.annotation.Autowired;
+import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
-import java.util.Date;
 
 /**
- * 留言管理控制器
- * <p>提供留言创建、查询、分页与删除接口。</p>
+ * 留言反馈接口。
  */
-@Tag(name = "留言管理")
+@Tag(name = "07-留言反馈")
 @RestController
-@RequestMapping("/message")
+@RequestMapping("/api/v1/messages")
 public class MessageController {
-    @Autowired
-    private MessageService messageService;
 
-    @Operation(summary = "创建留言")
-    @Parameters({
-        @Parameter(name = "userId", description = "用户ID", required = true),
-        @Parameter(name = "content", description = "留言内容", required = true)
-    })
-    @PostMapping("/create")
-    public ResultDto createMessage(Integer userId, String content) {
-        Message message = new Message();
-        message.setUserId(userId);
-        message.setContent(content);
-        message.setCreateTime(new Date());
-        boolean success = messageService.save(message);
-        return success ? ResultDto.ok().setMsg("留言创建成功").setData(message) : ResultDto.error().setMsg("留言创建失败");
+    private final MessageService messageService;
+
+    public MessageController(MessageService messageService) {
+        this.messageService = messageService;
     }
 
-    @Operation(summary = "查询留言")
-    @Parameter(name = "id", description = "留言ID", required = true)
-    @GetMapping("/get")
-    public ResultDto getMessage(Integer id) {
-        Message message = messageService.getById(id);
-        return message != null ? ResultDto.ok().setData(message) : ResultDto.error().setMsg("留言不存在");
+    @Operation(summary = "提交留言")
+    @PostMapping
+    public ApiResponse<MessageVO> create(@Valid @RequestBody MessageCreateRequest req) {
+        return ApiResponse.ok("留言成功", messageService.create(UserContext.requireUserId(), req));
     }
 
-    @Operation(summary = "分页查询留言列表")
-    @Parameters({
-        @Parameter(name = "pageNum", description = "页码", required = true),
-        @Parameter(name = "pageSize", description = "每页数量", required = true),
-        @Parameter(name = "userId", description = "用户ID")
-    })
-    @GetMapping("/list")
-    public ResultDto getMessageList(
-            @RequestParam Integer pageNum,
-            @RequestParam Integer pageSize,
-            @RequestParam(required = false) Integer userId) {
-        Page<Message> page = new Page<>(pageNum, pageSize);
-        QueryWrapper<Message> queryWrapper = new QueryWrapper<>();
-        if (userId != null) {
-            queryWrapper.eq("user_id", userId);
-        }
-        Page<Message> messagePage = messageService.page(page, queryWrapper);
-        return ResultDto.ok().setData(messagePage.getRecords());
+    @Operation(summary = "我的留言（分页）")
+    @GetMapping("/my")
+    public ApiResponse<PageResult<MessageVO>> my(PageQuery query) {
+        return ApiResponse.ok(messageService.pageMine(UserContext.requireUserId(), query));
     }
 
-    @Operation(summary = "删除留言")
-    @Parameter(name = "id", description = "留言ID", required = true)
-    @DeleteMapping("/delete")
-    public ResultDto deleteMessage(Integer id) {
-        boolean success = messageService.removeById(id);
-        return success ? ResultDto.ok().setMsg("删除成功") : ResultDto.error().setMsg("删除失败");
+    @Operation(summary = "全部留言（管理员，分页，可按状态过滤 0待回复/1已回复）")
+    @GetMapping
+    @RequireRole(Role.ADMIN)
+    public ApiResponse<PageResult<MessageVO>> all(PageQuery query, @RequestParam(required = false) Integer status) {
+        return ApiResponse.ok(messageService.pageAll(query, status));
+    }
+
+    @Operation(summary = "回复留言（管理员）")
+    @PostMapping("/{id}/reply")
+    @RequireRole(Role.ADMIN)
+    public ApiResponse<MessageVO> reply(@PathVariable Integer id, @Valid @RequestBody MessageReplyRequest req) {
+        return ApiResponse.ok("回复成功", messageService.reply(id, req.getReply()));
+    }
+
+    @Operation(summary = "删除留言", description = "管理员可删任意，普通用户仅可删自己的")
+    @DeleteMapping("/{id}")
+    public ApiResponse<Void> delete(@PathVariable Integer id) {
+        messageService.delete(UserContext.requireUserId(), UserContext.isAdmin(), id);
+        return ApiResponse.ok("删除成功", null);
     }
 }
