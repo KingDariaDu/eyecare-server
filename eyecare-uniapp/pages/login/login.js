@@ -127,27 +127,8 @@ Page({
         }
       }
     });
-          wx.setStorageSync('token', res.data.data.token);
-          wx.setStorageSync('userId', res.data.data.id);
-          wx.switchTab({
-            url: '/pages/eyecare/eyecare'
-          });
-        } else {
-          wx.showToast({
-            title: res.data.message || '登录失败',
-            icon: 'none'
-          });
-        }
-      },
-      fail(err) {
-        wx.showToast({
-          title: '网络错误，请重试',
-          icon: 'none'
-        });
-      }
-    });
   },
-  
+
   testConnection: function() {
     wx.request({
       url: 'http://localhost:8888/user/login',

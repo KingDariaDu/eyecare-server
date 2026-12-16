@@ -138,23 +138,6 @@ Page({
         }
       }
     });
-          wx.navigateTo({
-            url: '/pages/login/login'
-          });
-        } else {
-          wx.showToast({
-            title: res.data.msg || '注册失败',
-            icon: 'none'
-          });
-        }
-      },
-      fail: (err) => {
-        wx.showToast({
-          title: '网络错误，请重试',
-          icon: 'none'
-        });
-      }
-    });
   },
 
   navigateToLogin: function() {
