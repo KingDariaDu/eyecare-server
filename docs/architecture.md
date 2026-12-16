@@ -81,7 +81,7 @@
 | 后端接口回归 | Node fetch 脚本 `scripts/e2e-api.mjs`，65 项断言 | 65/65 通过 |
 | 管理后台 UI | Playwright + Edge headless，21 项断言（登录/错误密码/统计/6 个菜单/新增删除项目/回复留言/确认预约/刷新保持登录） | 21/21 通过，console error 0，page error 0 |
 | 小程序编译 | 微信开发者工具 Stable 1.06.2412050，lib 3.18.2 | 编译 0 error，仅 1 条 getSystemInfo 弃用提示 |
-| 小程序界面 | 真实鼠标驱动模拟器 + 截图 | 首页/登录/预约页渲染正常；登录 admin → 跳转首页显示问候与统计；picker 项目名称正常（非 [object Object]）；tabBar 高亮正确 |
+| 小程序界面 | 真实鼠标驱动模拟器 + PrintWindow 抓帧 | 首页/我的/预约/检测结果/问卷/留言/录入结果 7 个页面截图（docs/screenshots/wx-*.png）；登录后问候与统计正确；picker 显示项目名而非 [object Object]；tabBar 高亮正确；视力历史与留言回复均渲染 |
 | 数据迁移 | db/migrate-v2.sql 在存量库执行 | 成功（role、索引、survey 表、回填 left_eye/right_eye） |
 
 > 小程序模拟器为 native 渲染层（tabBar / picker 弹层 / 滚动选择），外部注入鼠标事件不生效；这部分交互仅能用真机或人工点选验证。
