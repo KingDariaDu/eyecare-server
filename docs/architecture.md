@@ -82,6 +82,9 @@
 | 管理后台 UI | Playwright + Edge headless，21 项断言（登录/错误密码/统计/6 个菜单/新增删除项目/回复留言/确认预约/刷新保持登录） | 21/21 通过，console error 0，page error 0 |
 | 小程序编译 | 微信开发者工具 Stable 1.06.2412050，lib 3.18.2 | 编译 0 error，仅 1 条 getSystemInfo 弃用提示 |
 | 小程序界面（CUA） | CUA Windows 系统输入（click useSystemInput / paste / pressKey）+ 窗口截图，真实操作 13 步 | 见 README「CUA 实际操作验收清单」：建预约/取消预约/录结果/保存资料/问卷/留言/退出登录/重登 全部通过；页面截图 7 张 docs/screenshots/wx-*.png |
+| 单元/集成测试 | `mvnw.cmd test` → `ApiMockMvcTests` 6 个 @SpringBootTest + MockMvc + @Transactional 用例 | 6/6 通过；执行后回滚核验：`ut%` 用户 0 条、appointment 35/36 0 条 |
+| 趋势折线图 | Canvas 2d（`#trendCanvas`）无第三方依赖；开发者工具实测（2 条裸眼视力记录） | 图例（左眼 #1E90FF / 右眼 #00B578）、4 条网格线、纵轴 5.3→4.4、横轴 12-16 → 12-17 均正确渲染；截图 docs/screenshots/wx-result.png |
+| 一键启动脚本 | `powershell -File scripts\start-dev.ps1 [-Build -WithTests|-Stop]` | `-Stop` 后 8888 不可达；`-Build -WithTests` → BUILD SUCCESS（27.1s）→ 自动重启 PID 99700；再次 `e2e-api.mjs` 65/65 通过 |
 | 数据迁移 | db/migrate-v2.sql 在存量库执行 | 成功（role、索引、survey 表、回填 left_eye/right_eye） |
 
 > CUA 验收中的两条事实更正：① tabBar 图标曾整体糊掉——根源是 81px 资源被缩放到实测 19px 显示（4.26 倍非整数缩放），已改为 57px（=19×3）像素对齐资源；② picker 未回显的原因是 CUA 只点了「确定」没有滚动滚轮（change 由滚动触发），同时把 `value` 的 -1 非法默认值改成合法索引属于健壮性修正。`switch` 组件在模拟器里 CUA 点击未生效（真机/人工点选正常），问卷以默认值 0 提交完成链路验证。

@@ -28,6 +28,22 @@
       <view wx:if="{{latest.remark}}" class="muted" style="margin-top:10rpx">备注：{{latest.remark}}</view>
     </view>
 
+    <!-- 裸眼视力趋势折线图 -->
+    <view class="card">
+      <view class="card-title">
+        <text>裸眼视力趋势</text>
+        <text class="muted">{{trend.length}} 次记录</text>
+      </view>
+      <view wx:if="{{canChart}}">
+        <view class="chart-legend">
+          <view class="legend-item"><view class="legend-dot legend-left"></view><text>左眼</text></view>
+          <view class="legend-item"><view class="legend-dot legend-right"></view><text>右眼</text></view>
+        </view>
+        <canvas type="2d" id="trendCanvas" class="trend-canvas"></canvas>
+      </view>
+      <view wx:else class="empty">至少 2 次裸眼视力记录后展示趋势</view>
+    </view>
+
     <!-- 历史记录 -->
     <view class="card">
       <view class="card-title">

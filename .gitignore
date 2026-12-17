@@ -11,3 +11,6 @@ node_modules/
 
 *.tmpdir/
 .vite/
+
+# 启动脚本日志
+logs/
